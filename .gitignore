@@ -1,4 +1,3 @@
-@"
 .venv/
 .env
 __pycache__/
@@ -8,4 +7,3 @@ Thumbs.db
 data.db
 *.log
 .streamlit/secrets.toml
-"@ | Set-Content -Encoding ascii .gitignore
