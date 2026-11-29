@@ -17,8 +17,22 @@ from services.coaching.llm import LLMCoach
 from services.coaching.tts import TextToSpeech
 from services.coaching.voice_pipeline import VoicePipeline, autoplay_audio
 
+
 # Load GROQ_API_KEY from the .env file in the project root
 load_dotenv()
+@st.cache_resource(ttl=3600)
+def get_ice_servers():
+    fallback = [{"urls": ["stun:stun.l.google.com:19302"]}]
+
+    try:
+        from twilio.rest import Client
+
+        sid = st.secrets["TWILIO_ACCOUNT_SID"]
+        token = st.secrets["TWILIO_AUTH_TOKEN"]
+        return Client(sid, token).tokens.create().ice_servers
+    except Exception as e:
+        print(f"[TURN] using STUN only: {e}")
+        return fallback
 
 
 def main():
@@ -216,7 +230,7 @@ def main():
             key="exercise-analysis",
             mode=WebRtcMode.SENDRECV,
             video_processor_factory=VideoProcessorClass,
-            rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]},
+            rtc_configuration={"iceServers": get_ice_servers()},
             media_stream_constraints={
                 "video": True,
                 "audio": False
